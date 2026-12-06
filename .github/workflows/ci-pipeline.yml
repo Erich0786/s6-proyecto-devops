@@ -43,12 +43,8 @@ jobs:
           docker compose down
 
       - name: 7. Escaneo de vulnerabilidades con Trivy (Práctica DevSecOps opcional)
-        uses: aquasecurity/trivy-action@0.28.0
-        with:
-          image-ref: 's6-proyecto-devops-api:latest'
-          format: 'table'
-          exit-code: '0'
-          severity: 'CRITICAL,HIGH'
+        run: |
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:latest image --exit-code 0 --severity CRITICAL,HIGH s6-proyecto-devops-api:latest
 
       - name: 8. Despliegue simulado (Entrega Continua controlada)
         run: |
