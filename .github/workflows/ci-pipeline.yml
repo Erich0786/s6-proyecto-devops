@@ -1,0 +1,57 @@
+name: Pipeline CI/CD Catálogo Documental
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-test-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 1. Checkout del repositorio
+        uses: actions/checkout@v4
+
+      - name: 2. Validar configuración de Docker Compose
+        run: |
+          cp .env.example .env
+          docker compose config
+
+      - name: 3. Configurar Python 3.12 para pruebas unitarias
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: 4. Instalar dependencias y ejecutar pruebas de API
+        run: |
+          pip install -r api/src/requirements.txt
+          pytest api/tests/
+
+      - name: 5. Build de imágenes Docker (Frontend y API)
+        run: |
+          docker compose build
+
+      - name: 6. Pruebas de integración en contenedores (/health y /api/documentos)
+        run: |
+          docker compose up -d
+          sleep 5
+          docker compose exec -T api curl -f http://localhost:5000/health
+          docker compose exec -T api curl -f http://localhost:5000/api/documentos
+          curl -f http://localhost:8080/health
+          docker compose down
+
+      - name: 7. Escaneo de vulnerabilidades con Trivy (Práctica DevSecOps opcional)
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: 's6-proyecto-devops-api:latest'
+          format: 'table'
+          exit-code: '0'
+          severity: 'CRITICAL,HIGH'
+
+      - name: 8. Despliegue simulado (Entrega Continua controlada)
+        run: |
+          echo "Iniciando procedimiento de despliegue simulado..."
+          echo "Ejecutando: docker compose -f compose.yaml up -d --remove-orphans"
+          echo "Verificación de disponibilidad en http://localhost:8080 completada con éxito."

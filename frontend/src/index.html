@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Catálogo de Documentos - Unidad Administrativa</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #121212; color: #e0e0e0; margin: 2rem; }
+        h1 { color: #00e5ff; }
+        .status { padding: 10px; border-radius: 5px; margin-bottom: 20px; background: #1e1e1e; border-left: 4px solid #00e676; }
+        table { width: 100%; border-collapse: collapse; background: #1e1e1e; }
+        th, td { padding: 12px; border: 1px solid #333; text-align: left; }
+        th { background-color: #263238; color: #00e5ff; }
+    </style>
+</head>
+<body>
+    <h1>Catálogo Centralizado de Documentos</h1>
+    <div id="health-status" class="status">Comprobando estado del servicio API...</div>
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Título del Documento</th>
+                <th>Categoría</th>
+                <th>Estado</th>
+            </tr>
+        </thead>
+        <tbody id="tabla-documentos"></tbody>
+    </table>
+
+    <script>
+        // Consultar estado del servicio (/health)
+        fetch('/health')
+            .then(res => res.json())
+            .then(data => {
+                document.getElementById('health-status').innerText = 
+                    `Estado del Servicio: ${data.status.toUpperCase()} | Servicio: ${data.service} | Entorno: ${data.environment}`;
+            })
+            .catch(() => {
+                document.getElementById('health-status').innerText = 'Error al conectar con la API.';
+            });
+
+        // Consultar catálogo (/api/documentos)
+        fetch('/api/documentos')
+            .then(res => res.json())
+            .then(data => {
+                const tbody = document.getElementById('tabla-documentos');
+                data.documentos.forEach(doc => {
+                    tbody.innerHTML += `<tr>
+                        <td>${doc.id}</td>
+                        <td>${doc.titulo}</td>
+                        <td>${doc.categoria}</td>
+                        <td>${doc.estado}</td>
+                    </tr>`;
+                });
+            });
+    </script>
+</body>
+</html>
